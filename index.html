@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>区切りカレンダー：途切れた日に、戻る日をひとつ決める</title>
+  <meta name="description" content="途切れた日に、戻る日をひとつ決める。連続日数を数えない、習慣の再開カレンダー。">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="sym-full" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10" fill="currentColor"/>
+        <path d="M7 12.5l3.5 3.5L17 9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="sym-min" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9.25" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M2.75 12h18.5a9.25 9.25 0 0 1-18.5 0z" fill="currentColor"/>
+      </symbol>
+      <symbol id="sym-none" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9.25" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      </symbol>
+      <symbol id="sym-seal" viewBox="0 0 32 32">
+        <circle cx="16" cy="16" r="15" fill="currentColor"/>
+        <circle cx="16" cy="16" r="9.5" fill="none" stroke="#fff" stroke-width="2"/>
+      </symbol>
+      <symbol id="sym-spring" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 21v-9"/><path d="M12 12C12 8 9 6 5 6c0 4 3 6 7 6z"/><path d="M12 14c0-3 2-5 6-5 0 3-2 5-6 5z"/>
+      </symbol>
+      <symbol id="sym-summer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>
+      </symbol>
+      <symbol id="sym-autumn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 19C5 10 10 5 20 5c0 9-5 14-13 14"/><path d="M5 19L14 10"/>
+      </symbol>
+      <symbol id="sym-winter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <a class="skip-link" href="#main" data-i18n="skipLink">本文へ移動</a>
+
+  <div class="page">
+    <header class="site-header">
+      <div>
+        <h1 data-i18n="appName">区切りカレンダー</h1>
+        <p class="tagline" data-i18n="tagline">途切れた日に、戻る日をひとつ決める。</p>
+      </div>
+      <div class="lang-switch" role="group" data-i18n-aria="langGroup" aria-label="言語">
+        <button type="button" id="lang-ja" lang="ja" aria-pressed="true">日本語</button>
+        <button type="button" id="lang-en" lang="en" aria-pressed="false">English</button>
+      </div>
+    </header>
+
+    <div id="banners"></div>
+    <noscript><p class="banner">このページは JavaScript が必要です。 / This page needs JavaScript.</p></noscript>
+
+    <main id="main" tabindex="-1">
+      <div class="layout">
+        <div class="col">
+          <section id="resume" class="panel" aria-labelledby="resume-heading"></section>
+          <section id="candidates" class="candidates" aria-labelledby="candidates-heading" hidden></section>
+        </div>
+
+        <div class="col">
+          <section class="habits" aria-labelledby="habits-heading">
+            <h2 id="habits-heading" data-i18n="habitsHeading">習慣の記録</h2>
+            <details class="states">
+              <summary data-i18n="statesHeading">3つの状態</summary>
+              <ul>
+                <li><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><use href="#sym-full"/></svg><span data-i18n="stateFull">全部</span></li>
+                <li><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><use href="#sym-min"/></svg><span><span data-i18n="stateMinimum">最低ライン</span>：<span data-i18n="stateMinimumNote"></span></span></li>
+                <li><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><use href="#sym-none"/></svg><span data-i18n="stateNone">なし</span></li>
+              </ul>
+            </details>
+            <p id="habits-empty" class="muted" data-i18n="habitsEmpty" hidden></p>
+            <div id="habit-list" class="habit-list"></div>
+            <form id="add-form" class="add-form" novalidate>
+              <label for="habit-name" data-i18n="nameLabel">習慣の名前</label>
+              <div class="field-row">
+                <input id="habit-name" type="text" autocomplete="off" enterkeyhint="done" data-i18n-placeholder="namePlaceholder" aria-describedby="habit-name-hint habit-name-error">
+                <button type="submit" class="btn-outline" data-i18n="add">追加</button>
+              </div>
+              <p id="habit-name-error" class="error"></p>
+              <p id="habit-name-hint" class="muted"></p>
+            </form>
+            <p id="habits-full" class="muted" data-i18n="habitsFull" hidden></p>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <p class="muted" data-i18n="saveNote">記録はこのブラウザの中にだけ保存します。外へ送りません。</p>
+      <p class="muted" id="source">
+        <span data-i18n="sourceBefore"></span><a href="https://eco.mtk.nao.ac.jp/koyomi/yoko/2026/rekiyou262.html" data-i18n="sourceLink2026"></a><span data-i18n="sourceJoiner"></span><a href="https://eco.mtk.nao.ac.jp/koyomi/yoko/2027/rekiyou272.html" data-i18n="sourceLink2027"></a><span id="source-after"></span>
+      </p>
+      <p class="muted" id="table-ends" hidden></p>
+    </footer>
+  </div>
+
+  <div id="live" class="sr-only" aria-live="polite" role="status"></div>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
