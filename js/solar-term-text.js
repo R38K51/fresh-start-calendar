@@ -1,5 +1,5 @@
 // 二十四節気の読み、英名、由来の1行。日付は solar-term-dates.js（毎年更新）に分けてある。
-// 英名は設計者の案で、公式の統一名はない。由来の文は公開前に国立天文台の説明と照らす。
+// 英名は設計者の案で、公式の統一名はない。由来の文は2026-12-09に国立天文台の説明（要約）と照らした。字の解説は一般の字義。
 export const TERM_ORDER = [
   'risshun', 'usui', 'keichitsu', 'shunbun', 'seimei', 'kokuu',
   'rikka', 'shoman', 'boshu', 'geshi', 'shosho_lesser', 'taisho',
@@ -17,7 +17,7 @@ export const TERM_TEXT = {
   seimei: { nameJa: '清明', readingJa: 'せいめい', nameEn: 'Seimei · Clear and Bright', noteJa: '万物が清らかで明るく見えるころ。', noteEn: 'Everything looks clean and bright.' },
   kokuu: { nameJa: '穀雨', readingJa: 'こくう', nameEn: 'Kokuu · Grain Rain', noteJa: '穀物を育てる春の雨が降るころ。', noteEn: 'Spring rain that helps the grains grow.' },
   rikka: { nameJa: '立夏', readingJa: 'りっか', nameEn: 'Rikka · Start of Summer', noteJa: '暦の上で夏がはじまる日。', noteEn: "The calendar's first day of summer." },
-  shoman: { nameJa: '小満', readingJa: 'しょうまん', nameEn: 'Shōman · Lesser Fullness', noteJa: '草木が育ち、天地に気が満ちはじめる。', noteEn: 'Plants grow and the world starts to fill with life.' },
+  shoman: { nameJa: '小満', readingJa: 'しょうまん', nameEn: 'Shōman · Lesser Fullness', noteJa: '草木が育ち、生き物が満ちはじめる。', noteEn: 'Plants grow and the world starts to fill with life.' },
   boshu: { nameJa: '芒種', readingJa: 'ぼうしゅ', nameEn: 'Bōshu · Grain in Ear', noteJa: '「芒」は稲や麦の穂先のとげ。種をまくころ。', noteEn: '“Bō” is the awn on rice and wheat. Time to sow.' },
   geshi: { nameJa: '夏至', readingJa: 'げし', nameEn: 'Geshi · Summer Solstice', noteJa: '昼が一年でいちばん長い日。', noteEn: 'The longest day of the year.' },
   shosho_lesser: { nameJa: '小暑', readingJa: 'しょうしょ', nameEn: 'Shōsho · Lesser Heat', noteJa: '本格的な暑さがはじまるころ。', noteEn: 'The real heat begins.' },
