@@ -25,14 +25,14 @@
 
 [日本語はこちら](#日本語)
 
-A single static page for restarting a habit. When you open it, it offers one button: "start again today". You can also choose a nearby fresh start, such as tomorrow, next Monday, the first of the month, or one of the 24 solar terms. The chosen day is marked with a red circle. Below that you record up to three habits, one day at a time. The page is not affiliated with any research group or institution. English and Japanese can be switched on the page.
+A single static page for restarting a habit. When you open it, it offers one button: "start again today". You can also choose a nearby fresh start, such as tomorrow, next Monday, the first of the month, or one of the 24 solar terms. The chosen day is marked with a red circle. Below that you record up to three habits, one day at a time. The page is not affiliated with any research group or institution. English and Japanese can be switched on the page. Checked in Chromium at phone and desktop widths. Safari and Firefox are not checked.
 
 **Live page:** https://r38k51.github.io/fresh-start-calendar/
 
 ### Features
 
 - **One main button.** "Start again today" puts a "fresh start" mark on today. You can add habits later.
-- **Nearby fresh starts.** Days within 7 days are offered: tomorrow, next Monday, the first of the month and solar terms. Choose one with one tap, and undo it if you change your mind.
+- **Nearby fresh starts.** Of tomorrow, next Monday, the first of the month and the solar terms, those that fall within 7 days are offered. Choose one with one tap, and undo it if you change your mind.
 - **24 solar terms.** Each term shows its name, reading, English name, a one-line origin and a small seasonal drawing. Dates follow the Calendar Summary of the National Astronomical Observatory of Japan, and the table runs up to the winter solstice of December 2027.
 - **Habit records.** Up to three habits, each with a 7-day strip. Tap a day to cycle: done, minimum, none. The "minimum" state is for days when you did only a little.
 - **No streak counts.** There are no streak numbers, notifications, logins, ads or analytics.
@@ -41,7 +41,7 @@ A single static page for restarting a habit. When you open it, it offers one but
 
 ### Why this design
 
-The idea comes from research on "fresh start" moments. Dai, Milkman & Riis (2014) found that people tend to act more right after a temporal landmark such as the start of a week, a month or a new year. Koo et al. (2020) found that effort on the current task can drop as such a landmark approaches. These are tendencies reported in studies, not a promise that this page will work for you.
+The idea comes from research on "fresh start" moments. Dai, Milkman & Riis (2014) found that people are more likely to pursue their goals (for example, gym visits) right after a temporal landmark such as the start of a week, a month or a new year. Koo et al. (2020) found that effort on the current task can drop as such a landmark approaches. These are tendencies reported in studies, not a promise that this page will work for you.
 
 ### Screenshots
 
@@ -75,7 +75,8 @@ npm test
 - Where is my data? Only in this browser on this device. Clearing the site data in your browser deletes it. There is no export or sync.
 - Solar term dates are in Japan Standard Time. The source is the Calendar Summary of the National Astronomical Observatory of Japan (2026 and 2027 editions). The table ends at the winter solstice of December 2027, and the page tells you when that is near.
 - The page does not claim that a fresh start works for everyone.
-- Verified in current browsers on a phone-size and a desktop-size screen. Other environments are not checked.
+- In Safari, records may be deleted if you do not open this page for about 7 days of Safari use. Adding the page to your home screen makes this less likely.
+- GitHub Pages, which hosts this page, may log visitors' IP addresses. See [What is GitHub Pages?](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)
 
 ### License
 
@@ -89,23 +90,23 @@ npm test
 
 [English](#english)
 
-習慣を再開するための、1ページだけの静的なページです。開くと「今日から再開」というボタンが出ます。明日、次の月曜日、月初、二十四節気など、7日以内の近い区切りの日を選ぶこともできます。選んだ日には赤い丸の印が付きます。その下で、習慣を3つまで、1日ずつ記録します。このページは、研究機関や団体とは関係がありません。表示は日本語と英語で切り替えられます。
+習慣を再開するための、1枚だけのウェブページです。開くと「今日から再開」というボタンが出ます。明日、次の月曜日、月初、二十四節気など、7日以内の近い区切りの日を選ぶこともできます。選んだ日には赤い丸の印が付きます。その下で、習慣を3つまで、1日ずつ記録します。このページは、研究機関や団体とは関係がありません。表示は日本語と英語で切り替えられます。動作を確かめたのは Chromium（スマホ幅とパソコン幅）だけです。Safari と Firefox では確かめていません。
 
 **公開ページ：** https://r38k51.github.io/fresh-start-calendar/
 
 ### 特徴
 
 - **主なボタンは1つ。** 「今日から再開」を押すと、今日に「はじまりの日」の印が付きます。習慣はあとから入れても構いません。
-- **近い区切り。** 7日以内の明日、次の月曜日、月初、二十四節気を選べます。1回押すだけで決まり、気が変わったら取り消せます。
+- **近い区切り。** 明日、次の月曜日、月初、二十四節気のうち、7日以内に来る日を選べます。1回押すだけで決まり、気が変わったら取り消せます。
 - **二十四節気。** 節気ごとに、名前、読み、英語名、1行の由来、季節の小さな線画を表示します。日付は国立天文台の暦要項に合わせてあり、2027年12月の冬至までの表です。
 - **習慣の記録。** 習慣を3つまで登録でき、それぞれに7日分の帯が付きます。日を押すと、全部、最低ライン、なしの順に変わります。「最低ライン」は、少しだけできた日に使います。
-- **連続日数は数えません。** 連続の数、通知、ログイン、広告、解析ツールはありません。
+- **連続日数は数えません。** 連続日数の表示、通知、ログイン、広告、解析ツールはありません。
 - **データは外へ送りません。** 記録はこのブラウザの中（localStorage）にだけ保存します。ページは外部へ通信しません。
 - **日本語版と英語版**があり、スマホでもパソコンでも使えます。
 
 ### 作りの考え方
 
-「区切り（フレッシュスタート）」の研究をもとにしています。Dai、Milkman、Riis（2014）は、週、月、年の始まりなどの区切りの直後に、人の行動が増える傾向があると報告しました。Koo ら（2020）は、そうした区切りが近づくと、今取り組んでいることへの努力が下がることがあると報告しました。これらは研究で見つかった傾向で、このページで必ず続けられると約束するものではありません。
+「区切り（フレッシュスタート）」の研究をもとにしています。Dai、Milkman、Riis（2014）は、週、月、年の始まりなどの区切りの直後に、目標に向けた行動（運動など）が増える傾向があると報告しました。Koo ら（2020）は、そうした区切りが近づくと、今取り組んでいることへの努力が下がることがあると報告しました。これらは研究で見つかった傾向で、このページで必ず続けられると約束するものではありません。
 
 ### 画面
 
@@ -138,8 +139,9 @@ npm test
 
 - データはどこに保存されますか。この端末のこのブラウザの中だけです。ブラウザのサイトデータを消すと、記録も消えます。書き出しや同期の機能はありません。
 - 二十四節気の日付は日本時間です。出典は国立天文台の暦要項（2026年版と2027年版）です。表は2027年12月の冬至までで、終わりが近づくとページに知らせが出ます。
-- 区切りを使えば誰でも続けられる、とは言いません。
-- 動作を確かめたのは、新しめのブラウザのスマホ幅とパソコン幅の画面です。それ以外の環境は確かめていません。
+- 区切りを使えば誰でも習慣が続く、というものではありません。
+- Safari では、このページを7日ほど（Safari を使った日で数えて）開かないと、ブラウザが記録を消すことがあります。ホーム画面に追加して使うと、この消え方は起きにくくなります。
+- このページを配信している GitHub Pages は、訪問者の IP アドレスを記録することがあります。詳しくは [What is GitHub Pages?](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) を見てください。
 
 ### ライセンス
 
