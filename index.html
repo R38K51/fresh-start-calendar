@@ -69,25 +69,19 @@
         <div class="col">
           <section class="habits" aria-labelledby="habits-heading">
             <h2 id="habits-heading" data-i18n="habitsHeading">習慣の記録</h2>
-            <details class="states" open>
-              <summary data-i18n="statesHeading">3つの状態</summary>
-              <ul>
-                <li><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><use href="#sym-full"/></svg><span data-i18n="stateFull">全部</span></li>
-                <li><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><use href="#sym-min"/></svg><span><span data-i18n="stateMinimum">最低ライン</span>：<span data-i18n="stateMinimumNote"></span></span></li>
-                <li><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><use href="#sym-none"/></svg><span data-i18n="stateNone">なし</span></li>
-              </ul>
-            </details>
             <p id="habits-empty" class="muted" data-i18n="habitsEmpty" hidden></p>
             <div id="habit-list" class="habit-list"></div>
+            <div id="add-home">
             <form id="add-form" class="add-form" novalidate>
               <label for="habit-name" data-i18n="nameLabel">習慣の名前</label>
               <div class="field-row">
-                <input id="habit-name" type="text" autocomplete="off" enterkeyhint="done" data-i18n-placeholder="namePlaceholder" aria-describedby="habit-name-hint habit-name-error">
+                <input id="habit-name" data-key="habit-name" type="text" autocomplete="off" enterkeyhint="done" data-i18n-placeholder="namePlaceholder" aria-describedby="habit-name-hint habit-name-error">
                 <button type="submit" class="btn-outline" data-i18n="add">追加</button>
               </div>
               <p id="habit-name-error" class="error"></p>
               <p id="habit-name-hint" class="muted"></p>
             </form>
+            </div>
             <p id="habits-full" class="muted" data-i18n="habitsFull" hidden></p>
           </section>
         </div>

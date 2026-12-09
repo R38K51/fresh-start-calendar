@@ -9,7 +9,7 @@ import {
 } from './model.js';
 import { loadData, loadLang, saveData, saveLang } from './storage.js';
 import {
-  dateBlockParts, formatDate, formatDateForLabel, formatDateWithYear, formatMonthDay, monthName, t, STRINGS, weekdayShort,
+  dateBlockParts, formatDate, formatDateForLabel, formatDateWithYear, formatMonthDay, hintText, monthName, t, STRINGS, weekdayShort,
 } from './i18n.js';
 import { SOLAR_TERM_CHECKED_ON, SOLAR_TERM_DATES } from './solar-term-dates.js';
 import { seasonOf, termNote, termTitle } from './solar-term-text.js';
@@ -27,6 +27,7 @@ const state = {
   saveFailed: loaded.status === 'unavailable',
   corruptBanner: loaded.status === 'corrupt',
   weekOffsets: {}, // 習慣の id → 何週前を見ているか（保存しない）
+  hintDates: {}, // 習慣の id → 帯の下の1行が見ているマスの日付（保存しない。なければ今日）
   editing: null, // 編集中の習慣の id
   confirmingDelete: false,
   editDraft: '',
@@ -34,6 +35,11 @@ const state = {
 };
 
 const $ = (id) => document.getElementById(id);
+// 追加フォームは、再開パネルと習慣の下の間を移る。作り直さない（入力中の文字を守る）ので、取り外されても持てるよう変数に持つ
+const addForm = $('add-form');
+const nameInput = $('habit-name');
+const addHome = $('add-home');
+const nameError = $('habit-name-error');
 const tr = (key, params) => t(state.lang, key, params);
 
 /* ---------- 小さな道具 ---------- */
@@ -153,20 +159,42 @@ function renderResume() {
       el('p', { className: 'muted', text: tr('restartNote') }),
     );
   } else if (panelKind === 'B') {
-    const noteKey = state.data.habits.length > 0 ? 'stateBWithHabits' : 'stateBNoHabits';
-    panel.append(
-      el('div', { className: 'state-b-head', children: [sealMark(false), heading('stateBHeading')] }),
-      el('p', { className: 'desc', text: tr(noteKey) }),
-      el('button', {
-        className: 'btn-text', text: tr('undo'), attrs: { type: 'button', 'data-key': 'undo-today' },
-        on: { click: () => undoToday() },
-      }),
-    );
+    panel.append(el('div', { className: 'state-b-head', children: [sealMark(true), heading('stateBHeading')] }));
+    if (loggedToday) panel.append(el('p', { className: 'desc', text: tr('b.logged') }));
+    else panel.append(stateBSteps());
+    panel.append(el('button', {
+      className: 'btn-text', text: tr('undo'), attrs: { type: 'button', 'data-key': 'undo-today' },
+      on: { click: () => undoToday() },
+    }));
   } else {
     panel.append(heading('stateCHeading'));
     if (loggedToday) panel.append(el('p', { className: 'desc', text: tr('stateCLogged') }));
   }
   renderCandidates(panelKind === 'A');
+}
+
+const DOT_WORD = { ja: '赤い丸', en: 'red dot' };
+
+/** 状態 B の「次の一手」2段。習慣が0のときだけ、1段目に追加フォームを入れる。 */
+function stateBSteps() {
+  const hasHabits = state.data.habits.length > 0;
+  const step1 = el('li', {
+    className: hasHabits ? 'step done' : 'step',
+    children: [el('span', { className: 'step-text', text: tr(hasHabits ? 'b.step1.done' : 'b.step1.empty') })],
+  });
+  if (!hasHabits) step1.append(addForm);
+
+  const word = DOT_WORD[state.lang];
+  const text = tr(hasHabits ? 'b.step2.ready' : 'b.step2.empty');
+  const at = hasHabits ? text.indexOf(word) : -1;
+  const step2Text = at < 0
+    ? [text]
+    : [text.slice(0, at), icon('sym-seal', 'seal-inline'), text.slice(at)];
+  const step2 = el('li', {
+    className: hasHabits ? 'step ready' : 'step pending',
+    children: [el('span', { className: 'step-text', children: step2Text })],
+  });
+  return el('ol', { className: 'steps', children: [step1, step2] });
 }
 
 function startToday() {
@@ -287,7 +315,7 @@ function paintDayCell(button, habit, date) {
   button.querySelector('use').setAttribute('href', `#${markSymbol(mark)}`);
 }
 
-function dayCell(habit, date) {
+function dayCell(habit, date, showHint) {
   const button = el('button', {
     className: 'day',
     attrs: { type: 'button', 'data-key': `day-${habit.id}-${date}` },
@@ -295,7 +323,7 @@ function dayCell(habit, date) {
       el('span', { className: 'dow', text: weekdayShort(state.lang, date), attrs: { 'aria-hidden': 'true' } }),
       el('span', { className: 'num', text: String(splitDate(date).day), attrs: { 'aria-hidden': 'true' } }),
       el('span', { className: 'mark', children: [icon('sym-none')] }),
-      el('span', { className: 'seal-dot', attrs: { 'aria-hidden': 'true' } }),
+      icon('sym-seal', 'seal-dot'),
     ],
   });
   if (date === state.today) button.setAttribute('aria-current', 'date');
@@ -304,15 +332,49 @@ function dayCell(habit, date) {
     mutate((data) => cycleMark(data, habit.id, date));
     const updated = state.data.habits.find((h) => h.id === habit.id);
     paintDayCell(button, updated, date);
+    showHint(date);
     // フォーカスはマスに残し、パネルだけ作り直す（今日の記録で状態 A → C になるため）
     renderResume();
     renderBanners();
     announce(tr('liveDay', { date: formatMonthDay(state.lang, date), state: tr(stateKey(updated.marks[date])) }));
   });
+  button.addEventListener('focus', () => showHint(date));
   return button;
 }
 
-function habitCard(habit) {
+/** 帯の上の「押すたびに」の順番の行。minNote は1枚目のカードだけ。 */
+function sequenceRow(showMinNote) {
+  const item = (symbol, key, withArrow) => el('li', {
+    className: 'seq-item',
+    children: [
+      icon(symbol, 'seq-mark'),
+      el('span', { text: tr(key) }),
+      ...(withArrow ? [el('span', { className: 'seq-arrow', text: '→', attrs: { 'aria-hidden': 'true' } })] : []),
+    ],
+  });
+  const list = el('ol', {
+    className: 'seq', attrs: { 'aria-label': tr('seq.aria') },
+    children: [
+      el('li', { className: 'seq-lead', text: tr('seq.lead') }),
+      item('sym-none', 'stateNone', true),
+      item('sym-full', 'stateFull', true),
+      item('sym-min', 'stateMinimum', false),
+    ],
+  });
+  if (!showMinNote) return [list];
+  const note = el('p', { className: 'seq-note', children: [icon('sym-min', 'seq-mark'), el('span', { text: tr('seq.minNote') })] });
+  return [list, note];
+}
+
+/** 帯の真下の1行。表示専用（読み上げはマスの aria-label が持つ）。 */
+function hintRow() {
+  return el('p', {
+    className: 'day-hint', attrs: { 'aria-hidden': 'true' },
+    children: [el('span', { className: 'day-hint-tri' }), el('span', { className: 'day-hint-text' })],
+  });
+}
+
+function habitCard(habit, index) {
   const offset = state.weekOffsets[habit.id] ?? 0;
   const newest = addDays(state.today, -7 * offset);
   const dates = Array.from({ length: 7 }, (_, i) => addDays(newest, i - 6));
@@ -329,13 +391,22 @@ function habitCard(habit) {
     ],
   });
 
+  const hint = hintRow();
+  const showHint = (date) => {
+    state.hintDates[habit.id] = date;
+    const current = state.data.habits.find((h) => h.id === habit.id) ?? habit;
+    const shown = dates.includes(date) ? date : dates[dates.length - 1];
+    hint.querySelector('.day-hint-text').textContent = hintText(state.lang, shown, current.marks[shown]);
+    hint.style.setProperty('--col', String(dates.indexOf(shown)));
+  };
+
   const week = el('div', {
     className: 'week',
     attrs: {
       role: 'group',
       'aria-label': tr('weekGroup', { name: habit.name, from: formatMonthDay(state.lang, dates[0]), to: formatMonthDay(state.lang, dates[6]) }),
     },
-    children: dates.map((date) => dayCell(habit, date)),
+    children: dates.map((date) => dayCell(habit, date, showHint)),
   });
 
   const nav = el('div', {
@@ -359,7 +430,8 @@ function habitCard(habit) {
 
   const card = el('section', { className: 'habit-card', children: [head] });
   if (editing) card.append(editForm(habit));
-  card.append(week, nav);
+  card.append(...sequenceRow(index === 0), week, hint, nav);
+  showHint(dates.includes(state.hintDates[habit.id]) ? state.hintDates[habit.id] : state.today);
   return card;
 }
 
@@ -453,7 +525,7 @@ function removeHabit(habit) {
   state.editing = null;
   state.confirmingDelete = false;
   renderAll();
-  $('habit-name').focus();
+  nameInput.focus();
 }
 
 function saveEdit(habit) {
@@ -498,12 +570,14 @@ function watchNameInput(input, errorNode, onValue) {
 function renderHabits() {
   const { habits } = state.data;
   const list = $('habit-list');
-  list.replaceChildren(...habits.map((habit) => habitCard(habit)));
+  list.replaceChildren(...habits.map((habit, index) => habitCard(habit, index)));
 
   const full = habits.length >= MAX_HABITS;
   $('habits-empty').hidden = habits.length !== 0;
   $('habits-full').hidden = !full;
-  $('add-form').hidden = full;
+  addForm.hidden = full;
+  // 習慣が0で状態 B のときは、再開パネルの中にある（renderResume が入れた）。それ以外は元の場所へ戻す
+  if (!addForm.isConnected) addHome.append(addForm);
   const hint = $('habit-name-hint');
   const remaining = MAX_HABITS - habits.length;
   hint.textContent = habits.length === 0 ? '' : tr('remaining', { n: remaining });
@@ -511,8 +585,8 @@ function renderHabits() {
 
 function submitNewHabit(event) {
   event.preventDefault();
-  const input = $('habit-name');
-  const error = $('habit-name-error');
+  const input = nameInput;
+  const error = nameError;
   const result = addHabit(state.data, input.value);
   if (!result.ok) {
     error.textContent = result.error === 'empty' ? tr('errorEmpty') : tr('errorLong');
@@ -521,24 +595,30 @@ function submitNewHabit(event) {
     return;
   }
   const newId = result.data.habits[result.data.habits.length - 1].id;
+  const addedFromPanel = state.data.habits.length === 0;
   mutate((data) => addHabit(data, input.value).data);
   input.value = '';
   error.textContent = '';
   input.removeAttribute('aria-invalid');
   renderAll();
-  // 3つになると入力欄が消えるので、フォーカスを今日のマスに移す
-  if (state.data.habits.length >= MAX_HABITS) focusByKey(`day-${newId}-${state.today}`);
-  else input.focus();
+  // パネルの中の入力欄は消え、3つになっても入力欄が消えるので、フォーカスを今日のマスに移す
+  if (addedFromPanel || state.data.habits.length >= MAX_HABITS) {
+    focusByKey(`day-${newId}-${state.today}`);
+    // 画面の下に出たカードでも、今日のマスと帯の下の1行が見えるようにする
+    document.querySelector(`[data-key="day-${newId}-${state.today}"]`)?.scrollIntoView({ block: 'nearest' });
+  } else input.focus();
 }
 
 /* ---------- 全体 ---------- */
 function renderAll() {
   const key = currentFocusKey();
+  const caret = document.activeElement === nameInput ? [nameInput.selectionStart, nameInput.selectionEnd] : null;
   renderBanners();
   renderResume();
   renderHabits();
   renderFooterNotice();
   if (key) focusByKey(key);
+  if (caret && document.activeElement === nameInput) nameInput.setSelectionRange(...caret);
 }
 
 function refreshToday() {
@@ -561,17 +641,16 @@ function setLang(lang) {
   saveLang(getStorage, lang);
   applyStaticText();
   renderAll();
-  $('habit-name-error').textContent = '';
-  $('habit-name').removeAttribute('aria-invalid');
+  nameError.textContent = '';
+  nameInput.removeAttribute('aria-invalid');
 }
 
 function start() {
   applyStaticText();
   $('lang-ja').addEventListener('click', () => setLang('ja'));
   $('lang-en').addEventListener('click', () => setLang('en'));
-  const nameInput = $('habit-name');
-  watchNameInput(nameInput, $('habit-name-error'), () => {});
-  $('add-form').addEventListener('submit', submitNewHabit);
+  watchNameInput(nameInput, nameError, () => {});
+  addForm.addEventListener('submit', submitNewHabit);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshToday(); });
   window.addEventListener('pageshow', refreshToday);
   renderAll();

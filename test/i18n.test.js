@@ -78,3 +78,23 @@ test('画面に YYYY-MM-DD の置き換え忘れが残っていない', () => {
     assert.ok(!text.includes('YYYY-MM-DD'), file);
   }
 });
+
+test('帯の下の1行の文（日英、3つの状態）', async () => {
+  const { hintText } = await import('../js/i18n.js');
+  assert.equal(hintText('ja', '2026-12-08', undefined), '12月8日：なし。押すと「全部」になります。');
+  assert.equal(hintText('ja', '2026-12-08', 1), '12月8日：全部。押すと「最低ライン」になります。');
+  assert.equal(hintText('ja', '2026-12-08', 2), '12月8日：最低ライン。押すと「なし」に戻ります。');
+  assert.equal(hintText('en', '2026-12-08', undefined), 'Dec 8: Not done. Tap for “Done fully”.');
+  assert.equal(hintText('en', '2026-12-08', 1), 'Dec 8: Done fully. Tap for “Minimum”.');
+  assert.equal(hintText('en', '2026-12-08', 2), 'Dec 8: Minimum. Tap to clear.');
+});
+
+test('画面の文言に「印」「近い区切り」が残っていない。削除したキーがない', () => {
+  for (const lang of ['ja', 'en']) {
+    for (const key of ['statesHeading', 'stateBWithHabits', 'stateBNoHabits', 'stateMinimumNote']) assert.ok(!(key in STRINGS[lang]), key);
+  }
+  for (const [key, value] of Object.entries(STRINGS.ja)) {
+    if (key === 'liveStartToday') continue; // 生きた領域は変えない
+    assert.ok(!value.includes('印') && !value.includes('近い区切り'), key);
+  }
+});

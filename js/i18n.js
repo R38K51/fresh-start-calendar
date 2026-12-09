@@ -1,4 +1,5 @@
 import { splitDate, weekday } from './dates.js';
+import { MARK_FULL, MARK_MINIMUM } from './model.js';
 
 const NB = '\u00a0'; // 数字と単位の間で折り返さないための空白
 
@@ -11,16 +12,19 @@ export const STRINGS = {
     langGroup: '言語',
     stateAHeading: '今日が、戻る日になります。',
     restartButton: '今日から再開',
-    restartNote: '押すと今日に「はじまりの日」の印（赤い丸）が付きます。習慣は先に入れなくても再開できます。あとから入れて構いません。',
+    restartNote: '今日に赤い丸（はじまりの日）が付きます。習慣はあとからで大丈夫です。',
     stateBHeading: '今日がはじまりの日です',
-    stateBWithHabits: '下の今日の分を押して、始めましょう。',
-    stateBNoHabits: '習慣を1つ入れて、今日の分を押しましょう。',
+    'b.step1.empty': '習慣を1つ入れる',
+    'b.step1.done': '習慣を入れた',
+    'b.step2.empty': '今日のマスを押す',
+    'b.step2.ready': '赤い丸のついたマスを押す',
+    'b.logged': '今日の分は記録しました。',
     stateCHeading: '今日の記録をつけましょう',
     stateCLogged: '今日の分は記録しました。',
     undo: '取り消す',
     liveStartToday: '今日をはじまりの日にしました',
-    candidatesHeading: '近い区切りから選ぶ',
-    candidatesNote: '7日以内の区切りだけを出します。今日のままでも構いません。「この日にする」を選ぶと、その日のマスに「はじまりの日」の印（赤い丸）が付きます。',
+    candidatesHeading: '別の日から始める',
+    candidatesNote: '7日以内の日から選べます。選ぶと、その日のマスに赤い丸が付きます。',
     labelTomorrow: '明日',
     labelNextMonday: '次の月曜',
     labelMonthStart: '月初',
@@ -31,11 +35,15 @@ export const STRINGS = {
     pickedDay: 'はじまりの日にしました',
     livePickedDay: '{date}をはじまりの日にしました',
     habitsHeading: '習慣の記録',
-    statesHeading: '記録の付け方（3つの状態）',
+    'seq.lead': '押すたびに',
+    'seq.aria': '押すたびに変わる順番',
     stateFull: '全部',
     stateMinimum: '最低ライン',
     stateNone: 'なし',
-    stateMinimumNote: '半分塗りの丸。これだけはやった、という小さな分。例：ストレッチ1分。',
+    'seq.minNote': '最低ライン：小さくだけやった日。例：ストレッチ1分。',
+    'hint.none': '{date}：なし。押すと「全部」になります。',
+    'hint.full': '{date}：全部。押すと「最低ライン」になります。',
+    'hint.min': '{date}：最低ライン。押すと「なし」に戻ります。',
     habitsEmpty: '習慣はまだありません。3つまで入れられます。',
     nameLabel: '習慣の名前',
     namePlaceholder: '例：毎日ストレッチ…',
@@ -77,16 +85,19 @@ export const STRINGS = {
     langGroup: 'Language',
     stateAHeading: 'Today can be the day you come back.',
     restartButton: 'Restart today',
-    restartNote: 'This puts the start-day mark (a red dot) on today. You do not need to add habits first; add them any time after.',
+    restartNote: 'A red dot (your start day) goes on today. Habits can come later.',
     stateBHeading: 'Today is your start day',
-    stateBWithHabits: "Tap today's circle below to begin.",
-    stateBNoHabits: "Add one habit, then tap today's circle.",
+    'b.step1.empty': 'Add one habit',
+    'b.step1.done': 'Habit added',
+    'b.step2.empty': "Tap today's square",
+    'b.step2.ready': 'Tap the square with the red dot',
+    'b.logged': 'Today is logged.',
     stateCHeading: 'Log today',
     stateCLogged: 'Today is logged.',
     undo: 'Undo',
     liveStartToday: 'Today is set as your start day',
-    candidatesHeading: 'Or pick a nearby fresh start',
-    candidatesNote: 'Only dates within 7 days. Starting today is fine too. "Pick this day" puts the start-day mark (a red dot) on that day in the calendar.',
+    candidatesHeading: 'Or start on another day',
+    candidatesNote: 'Pick a day within 7 days. A red dot goes on that day.',
     labelTomorrow: 'Tomorrow',
     labelNextMonday: 'Next Monday',
     labelMonthStart: 'First of the month',
@@ -97,11 +108,15 @@ export const STRINGS = {
     pickedDay: 'Set as your start day',
     livePickedDay: '{date} is set as your start day',
     habitsHeading: 'Habits',
-    statesHeading: 'How to log (the three states)',
+    'seq.lead': 'Each tap',
+    'seq.aria': 'The order each tap goes through',
     stateFull: 'Done fully',
     stateMinimum: 'Minimum',
     stateNone: 'Not done',
-    stateMinimumNote: 'The half-filled circle. The smallest version that still counts. Example: 1 minute of stretching.',
+    'seq.minNote': 'Minimum: you did just a small part. Example: 1 minute of stretching.',
+    'hint.none': '{date}: Not done. Tap for “Done fully”.',
+    'hint.full': '{date}: Done fully. Tap for “Minimum”.',
+    'hint.min': '{date}: Minimum. Tap to clear.',
     habitsEmpty: 'No habits yet. You can add up to 3.',
     nameLabel: 'Habit name',
     namePlaceholder: 'e.g. Stretch every day…',
@@ -192,4 +207,10 @@ export function weekdayShort(lang, dateStr) {
 
 export function monthName(lang, month) {
   return lang === 'ja' ? String(month) : MONTH_EN_FULL[month - 1];
+}
+
+/** 帯の下の1行の文。mark は記録の値（なしは undefined）。日付は曜日なしの書式。 */
+export function hintText(lang, dateStr, mark) {
+  const key = mark === MARK_FULL ? 'hint.full' : mark === MARK_MINIMUM ? 'hint.min' : 'hint.none';
+  return t(lang, key, { date: formatMonthDay(lang, dateStr) });
 }
