@@ -106,7 +106,7 @@ function applyStaticText() {
   for (const node of document.querySelectorAll('[data-i18n-aria]')) node.setAttribute('aria-label', tr(node.dataset.i18nAria));
   $('lang-ja').setAttribute('aria-pressed', String(state.lang === 'ja'));
   $('lang-en').setAttribute('aria-pressed', String(state.lang === 'en'));
-  $('source-after').textContent = tr('sourceAfter', { checked: SOLAR_TERM_CHECKED_ON });
+  $('source-after').textContent = tr('sourceAfter', { checked: SOLAR_TERM_CHECKED_ON.replace(/-/g, '‑') });
 }
 
 function renderFooterNotice() {
